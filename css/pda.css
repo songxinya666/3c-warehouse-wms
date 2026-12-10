@@ -1,0 +1,307 @@
+@charset "UTF-8";
+/* ==========================================================================
+   pda.css — 手持终端视图（窄屏 / PDA 模式）
+   ========================================================================== */
+
+body[data-view="pda"] .app {
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "header"
+    "main"
+    "status";
+}
+body[data-view="pda"] .app-sidebar { display: none; }
+body[data-view="pda"] .app-header__center { display: none; }
+body[data-view="pda"] .app-header__title-sub { display: none; }
+body[data-view="pda"] .app-statusbar { font-size: 10px; }
+
+.pda-root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--c-bg);
+  overflow: hidden;
+}
+
+/* ---------- 桌面浏览器里的「手持机预览」 ----------
+   宽屏下把 PDA 视图收进一个 430px 的机身里，否则两栏卡片被拉得很空，
+   看起来像坏了；窄屏（真机 / 手机）则铺满全屏。 */
+@media (min-width: 780px) {
+  body[data-view="pda"] .page-root {
+    background: radial-gradient(circle at 50% 0%, #e9eff8 0%, #dfe7f1 55%, #d5dde8 100%);
+  }
+  body[data-view="pda"] .pda-root {
+    flex: none;
+    width: 430px;
+    height: calc(100% - 28px);
+    margin: 14px auto;
+    border: 1px solid var(--c-border-strong);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, .05), 0 18px 48px rgba(15, 23, 42, .16);
+  }
+}
+
+/* ---------- 首页 ---------- */
+.pda-home { flex: 1; overflow-y: auto; padding: var(--sp-3); }
+.pda-home__hello {
+  background: linear-gradient(135deg, #1d63c9, #3d86e8);
+  color: #fff;
+  border-radius: var(--r-lg);
+  padding: 14px 16px;
+  margin-bottom: var(--sp-3);
+  box-shadow: 0 4px 14px rgba(29,99,201,.25);
+}
+.pda-home__hello-name { font-size: var(--fs-lg); font-weight: 600; }
+.pda-home__hello-sub { font-size: var(--fs-xs); opacity: .85; margin-top: 2px; }
+.pda-home__hello-stats { display: flex; gap: var(--sp-4); margin-top: 10px; }
+.pda-home__stat b { display: block; font-size: var(--fs-lg); font-variant-numeric: tabular-nums; }
+.pda-home__stat span { font-size: 10px; opacity: .8; }
+
+.pda-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+.pda-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px 14px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--sh-1);
+  min-height: 96px;
+  transition: all var(--t-fast);
+  text-align: left;
+}
+.pda-tile:active { transform: scale(.985); background: var(--c-primary-soft); }
+.pda-tile__icon {
+  width: 34px; height: 34px;
+  border-radius: var(--r-md);
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+  display: flex; align-items: center; justify-content: center;
+}
+.pda-tile__name { font-size: var(--fs-md); font-weight: 600; }
+.pda-tile__desc { font-size: 10px; color: var(--c-text-3); }
+.pda-tile__badge {
+  position: absolute; top: 10px; right: 10px;
+  min-width: 20px; height: 20px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: var(--c-danger);
+  color: #fff;
+  font-size: 11px; line-height: 20px; text-align: center; font-weight: 600;
+}
+/* 单数入口用通栏，避免 2 列网格最后留一格空白 */
+.pda-tile--wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px 44px 12px 14px;
+}
+.pda-tile--wide .pda-tile__name { font-size: var(--fs-md); }
+.pda-tile--wide .pda-tile__desc { margin-left: 4px; }
+
+/* ---------- 作业页 ---------- */
+.pda-page { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.pda-nav {
+  display: flex; align-items: center; gap: var(--sp-2);
+  height: 46px; padding: 0 var(--sp-3);
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-border);
+  flex-shrink: 0;
+}
+.pda-nav__back {
+  width: 32px; height: 32px;
+  border: none; background: transparent;
+  border-radius: var(--r-md);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--c-text-2);
+}
+.pda-nav__back:active { background: var(--c-surface-3); }
+.pda-nav__title { font-size: var(--fs-md); font-weight: 600; }
+.pda-nav__right { margin-left: auto; font-size: var(--fs-xs); color: var(--c-text-3); }
+
+.pda-body { flex: 1; overflow-y: auto; padding: var(--sp-3); min-height: 0; }
+.pda-foot {
+  padding: 10px var(--sp-3);
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  background: var(--c-surface);
+  border-top: 1px solid var(--c-border);
+  display: flex; gap: var(--sp-2);
+  flex-shrink: 0;
+}
+.pda-foot .btn { flex: 1; height: 46px; font-size: var(--fs-md); }
+/* 空操作栏要真的消失：.pda-foot 的 display:flex 会盖掉 [hidden] 的 UA 样式 */
+.pda-foot[hidden] { display: none; }
+
+/* 扫码框 */
+.pda-scan {
+  position: relative;
+  margin-bottom: var(--sp-3);
+}
+.pda-scan__input {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px 0 44px;
+  font-size: var(--fs-lg);
+  font-family: var(--font-mono);
+  letter-spacing: 1px;
+  border: 2px solid var(--c-primary);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  box-shadow: 0 0 0 3px var(--c-primary-soft);
+}
+.pda-scan__input:focus { outline: none; }
+.pda-scan__icon {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--c-primary);
+  pointer-events: none;
+}
+.pda-scan__hint { font-size: 10px; color: var(--c-text-3); margin-top: 5px; text-align: center; }
+
+/* 步骤条 */
+.pda-steps { display: flex; gap: 0; margin-bottom: var(--sp-3); }
+.pda-step {
+  flex: 1;
+  text-align: center;
+  font-size: 10px;
+  color: var(--c-text-3);
+  position: relative;
+  padding-top: 26px;
+}
+.pda-step::before {
+  content: attr(data-no);
+  position: absolute;
+  top: 0; left: 50%; transform: translateX(-50%);
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--c-surface-3);
+  border: 1px solid var(--c-border-strong);
+  font-size: 11px; line-height: 18px; text-align: center;
+  color: var(--c-text-3);
+}
+.pda-step::after {
+  content: "";
+  position: absolute; top: 10px; left: calc(50% + 14px); right: calc(-50% + 14px);
+  height: 1px; background: var(--c-border-strong);
+}
+.pda-step:last-child::after { display: none; }
+.pda-step.is-done { color: var(--c-success); }
+.pda-step.is-done::before { background: var(--c-success); border-color: var(--c-success); color: #fff; }
+.pda-step.is-current { color: var(--c-primary); font-weight: 600; }
+.pda-step.is-current::before { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+
+/* 作业卡片 */
+.pda-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  margin-bottom: var(--sp-2);
+  box-shadow: var(--sh-1);
+}
+.pda-card.is-active { border-color: var(--c-primary); box-shadow: 0 0 0 2px var(--c-primary-soft); }
+.pda-card.is-done { opacity: .6; }
+.pda-card__hd { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: 6px; }
+.pda-card__loc {
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  letter-spacing: .5px;
+  color: var(--c-primary);
+}
+.pda-card__seq { font-size: 10px; color: var(--c-text-3); }
+.pda-card__ops { margin-left: auto; }
+.pda-card__row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: var(--fs-sm);
+  padding: 2px 0;
+}
+.pda-card__k { color: var(--c-text-3); font-size: var(--fs-xs); }
+.pda-card__v { font-variant-numeric: tabular-nums; font-weight: 500; }
+.pda-card__qty { font-size: var(--fs-lg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.pda-card__sn { font-size: 10px; color: var(--c-text-3); font-family: var(--font-mono); margin-top: 4px; }
+
+/* 大数字输入 */
+.pda-num {
+  display: flex; align-items: center; gap: var(--sp-2);
+  margin: var(--sp-3) 0;
+}
+.pda-num__btn {
+  width: 48px; height: 48px;
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  font-size: 22px;
+  color: var(--c-text-2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.pda-num__btn:active { background: var(--c-surface-3); }
+.pda-num__input {
+  flex: 1;
+  height: 48px;
+  text-align: center;
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+}
+
+/* 反馈闪屏 */
+.pda-flash {
+  position: fixed; inset: 0;
+  z-index: 400;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .12s ease;
+}
+.pda-flash.is-ok { background: rgba(21,128,61,.22); opacity: 1; }
+.pda-flash.is-err { background: rgba(200,52,43,.24); opacity: 1; }
+
+.pda-msg {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-sm);
+  margin-bottom: var(--sp-2);
+  line-height: 1.5;
+}
+.pda-msg--ok { background: var(--c-success-soft); color: var(--c-success); }
+.pda-msg--err { background: var(--c-danger-soft); color: var(--c-danger); }
+.pda-msg--info { background: var(--c-info-soft); color: var(--c-info); }
+
+.pda-empty {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--c-text-3);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
+/* 进度环 */
+.pda-ring { display: flex; align-items: center; gap: 10px; margin-bottom: var(--sp-3); }
+.pda-ring__circle {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--fs-sm); font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  background: conic-gradient(var(--c-primary) var(--pct, 0%), #eef1f5 0);
+  position: relative;
+}
+.pda-ring__circle::after {
+  content: "";
+  position: absolute; inset: 4px;
+  background: var(--c-surface);
+  border-radius: 50%;
+}
+.pda-ring__circle span { position: relative; z-index: 1; }
+.pda-ring__meta { font-size: var(--fs-xs); color: var(--c-text-2); line-height: 1.6; }

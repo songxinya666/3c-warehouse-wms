@@ -1,0 +1,230 @@
+@charset "UTF-8";
+/* ==========================================================================
+   responsive.css — 窄屏（手机 / 竖屏平板）适配
+   桌面端为主要形态；900px 以下侧栏收为抽屉、表格横向滑动、弹窗全屏。
+   ========================================================================== */
+
+/* 遮罩只在窄屏出现 */
+.sidebar-scrim { display: none; }
+
+@media (max-width: 900px) {
+  /* ---------- 外壳：单列 + 侧栏抽屉 ---------- */
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-areas: "header" "main" "status";
+  }
+  .app-sidebar {
+    display: flex;
+    position: fixed;
+    top: var(--h-header);
+    left: 0;
+    bottom: 0;
+    width: 238px;
+    z-index: 620;
+    border-right: none;
+    box-shadow: 8px 0 22px rgba(8, 15, 26, .28);
+    transform: translateX(-100%);
+    transition: transform .22s ease;
+    will-change: transform;
+  }
+  body[data-drawer="open"] .app-sidebar { transform: translateX(0); }
+
+  .sidebar-scrim {
+    display: block;
+    position: fixed;
+    inset: var(--h-header) 0 0 0;
+    z-index: 615;
+    background: rgba(12, 20, 32, .42);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .22s ease;
+  }
+  body[data-drawer="open"] .sidebar-scrim { opacity: 1; pointer-events: auto; }
+
+  /* ---------- 顶栏：只留必要信息 ---------- */
+  .app-header { padding: 0 8px; gap: 6px; }
+  .app-header__title-main {
+    font-size: 13px;
+    max-width: 42vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app-header__title-sub { display: none; }
+  .app-header__center { display: none; }
+  .app-header__logo { width: 24px; height: 24px; font-size: 8px; letter-spacing: 0; }
+  .hdr-sep { display: none; }
+  .hdr-user { padding: 0 4px; gap: 4px; }
+  .hdr-user__meta { display: none; }
+  .hdr-user__caret { display: none; }
+  .hdr-btn { padding: 0 6px; gap: 4px; }
+  .hdr-btn span { font-size: 11px; }
+
+  /* ---------- 状态栏：压成一条，禁止换行重叠 ---------- */
+  .app-statusbar {
+    padding: 0 8px;
+    font-size: 10px;
+    gap: 4px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .statusbar__left { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+  .statusbar__left span { overflow: hidden; text-overflow: ellipsis; }
+  .statusbar__right { gap: 6px; margin-left: auto; }
+  .statusbar__sep,
+  .statusbar__right #sb-version,
+  .statusbar__right #sb-refresh,
+  .statusbar__right #sb-user { display: none; }
+
+  /* ---------- 页面骨架 ---------- */
+  .page-breadcrumb { height: 22px; padding: 0 10px; font-size: 10px; }
+  .page-head {
+    min-height: 40px;
+    padding: 6px 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .page-head__title { font-size: 15px; }
+  .page-head__desc { display: none; }
+  .page-head__right { margin-left: auto; gap: 6px; }
+
+  /* ---------- 筛选区：两列自适应，控件撑满 ---------- */
+  .filter-panel { margin: 0 8px 8px; padding: 8px; }
+  .filter-panel__row { gap: 8px; }
+  .filter-item { flex: 1 1 calc(50% - 8px); min-width: 0; }
+  .filter-item:has(.filter-item__sep) { flex: 1 1 100%; }
+  .filter-item__ctrl { width: 100%; }
+  .filter-item__ctrl .select,
+  .filter-item__ctrl .input,
+  .filter-item__ctrl input,
+  .filter-item__ctrl select { width: 100% !important; max-width: 100%; }
+  .filter-item__ctrl .seg {
+    display: flex;
+    flex: none;
+    flex-wrap: nowrap;
+    margin-left: 4px;
+  }
+  .filter-item__ctrl .seg__item {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 4px;
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  .filter-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .filter-panel__chips { gap: 4px; }
+
+  /* ---------- 工具栏 / 表格容器 ---------- */
+  .toolbar {
+    height: auto;
+    min-height: 40px;
+    padding: 6px 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .toolbar__left { gap: 6px; }
+  .toolbar__right { margin-left: 0; gap: 6px; }
+  .body-wrap { margin: 0 8px; }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dt thead th,
+  .dt tbody td { font-size: 12px; }
+  .dt thead th { padding: 0 6px; }
+  .dt tbody td { padding: 0 6px; }
+  /* 窄屏：右侧操作列不再吸边，让表格整幅横滑（序号列保留，隐藏会导致列宽错位） */
+  .dt .col-fixed-right { position: static; right: auto; box-shadow: none; }
+  .dt thead th,
+  .dt tbody td { white-space: nowrap; }
+
+  /* 空列表：空态单元格横跨整表宽度，文字会被挤到屏幕外，这里按视口宽度吸附 */
+  .dt tbody td[colspan] { padding: 0; }
+  .dt tbody td[colspan] .empty {
+    position: sticky;
+    left: 0;
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    box-sizing: border-box;
+    padding: 40px 16px;
+    white-space: normal;
+  }
+
+  /* ---------- 底部分页 / 操作条：允许换行，不出界 ---------- */
+  .footer-bar {
+    height: auto;
+    min-height: 46px;
+    padding: 6px 10px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .footer-bar__hint { display: none; }
+  .footer-bar__right { margin-left: auto; gap: 6px; flex-wrap: wrap; }
+  .pager { gap: 4px; flex-wrap: wrap; }
+  .pager__jump { display: none; }
+
+  /* ---------- 弹窗：全屏 ---------- */
+  .mask { padding: 0; align-items: stretch; }
+  .modal,
+  .modal--wide,
+  .modal--narrow {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100%;
+    max-height: 100%;
+    border-radius: 0;
+    animation: none;
+  }
+  .modal__head { padding: 0 10px; height: 44px; }
+  .modal__sub { display: none; }
+  .modal__body { padding: 10px; }
+  .modal__foot {
+    padding: 8px 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .modal__foot-right { margin-left: 0; width: 100%; justify-content: flex-end; }
+
+  /* ---------- 单据头 / KPI 条 / 图表 ---------- */
+  .doc-head-strip { flex-wrap: wrap; gap: 8px 14px; }
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .kpi-strip__value { font-size: 14px; }
+  .chart-box,
+  .chart-wrap { overflow-x: auto; }
+  .dashboard-grid,
+  .grid-2,
+  .grid-3 { grid-template-columns: 1fr !important; }
+
+  /* ---------- 详情抽屉：满宽 ---------- */
+  .drawer,
+  .drawer--wide { width: 100vw; max-width: 100vw; }
+  .drawer__head { padding: 0 10px; }
+  .drawer__body { padding: 10px; }
+
+  /* ---------- 空态 / 页面右上操作 ---------- */
+  .empty { white-space: normal; padding: 0; }
+  .page-head__right { flex-wrap: wrap; justify-content: flex-end; }
+
+  /* ---------- 明细行编辑器：按列宽合计，允许横滑而不是压扁 ---------- */
+  .line-editor table.dt { width: auto; min-width: 100%; }
+  .line-editor__scroll { -webkit-overflow-scrolling: touch; }
+  .line-editor__foot { flex-wrap: wrap; gap: 6px; }
+
+  /* ---------- 勾选清单（分配明细 / 异常 / 复核记录）：允许折行，避免库位被拆断 ---------- */
+  .check-item { flex-wrap: wrap; gap: 4px 8px; }
+  .check-item .t-mono { white-space: nowrap; }
+}
+
+/* 超窄屏（≤ 380px）再收一档 */
+@media (max-width: 380px) {
+  .app-header__title-main { max-width: 38vw; font-size: 12px; }
+  .filter-item { flex-basis: 100%; }
+  .page-head__title { font-size: 14px; }
+}

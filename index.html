@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3C 成品仓 WMS · 苏州仓</title>
+<link rel="icon" href="assets/logo.svg" />
+<link rel="stylesheet" href="css/tokens.css?v=1.0.17" />
+<link rel="stylesheet" href="css/base.css?v=1.0.17" />
+<link rel="stylesheet" href="css/layout.css?v=1.0.17" />
+<link rel="stylesheet" href="css/components.css?v=1.0.17" />
+<link rel="stylesheet" href="css/pages.css?v=1.0.17" />
+<link rel="stylesheet" href="css/pda.css?v=1.0.17" />
+<link rel="stylesheet" href="css/responsive.css?v=1.0.17" />
+</head>
+<body>
+
+<!-- ========== file:// 协议引导页（经典脚本，不依赖任何模块，防止白屏） ========== -->
+<div id="boot-guide" hidden>
+  <div class="boot-guide__box">
+    <div class="boot-guide__logo">WMS</div>
+    <h1>请通过本地服务器打开</h1>
+    <p class="boot-guide__lead">
+      你当前是直接双击打开了 <code>index.html</code>（<code>file://</code> 协议）。
+      本系统使用了 ES Modules 与 IndexedDB，浏览器出于安全策略会在这种协议下阻止脚本加载，因此页面无法运行。
+    </p>
+    <div class="boot-guide__method">
+      <div class="boot-guide__method-title">方法一（最省事）：直接用在线版</div>
+      <p>不用启动任何服务，点这里：
+        <a href="https://wms-3c-warehouse.app.workbuddy.host/?sharecode=BRDR2D3ZEU" target="_blank" rel="noopener"
+           style="font-weight:600">打开在线 WMS</a>
+      </p>
+    </div>
+    <div class="boot-guide__method">
+      <div class="boot-guide__method-title">方法二（本机跑 · 推荐带后端）</div>
+      <p>双击 <b>start.bat</b>（或 <b>start-server.bat</b>），浏览器会自动打开 <code>http://localhost:5173</code>。
+      检测到 Node.js 时会自动进入「云端共享模式」：数据存在服务器上，同一地址打开的每个人看到的是<b>同一份数据</b>。</p>
+    </div>
+    <div class="boot-guide__method">
+      <div class="boot-guide__method-title">方法三（手动起服务）</div>
+      <p>在项目根目录打开命令行，执行任意一条：</p>
+      <pre>python -m http.server 5173</pre>
+      <pre>npx serve -l 5173</pre>
+      <p>然后访问 <code>http://localhost:5173</code></p>
+    </div>
+    <p class="boot-guide__hint">如果你已经部署到线上（GitHub Pages / Vercel 等），请检查访问地址是否以 http/https 开头。</p>
+  </div>
+</div>
+<script>
+  if (location.protocol === 'file:') {
+    document.getElementById('boot-guide').hidden = false;
+    document.write('<style>#app{display:none!important}</style>');
+  }
+</script>
+
+<!-- ========== 开发期错误收集（白屏 / 模块加载失败时可在控制台查 __WMS_ERRORS__） ========== -->
+<script>
+  window.__WMS_ERRORS__ = [];
+  window.addEventListener('error', function (e) {
+    window.__WMS_ERRORS__.push({ type: 'error', msg: String((e && e.message) || e), src: (e && e.filename) || '' });
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e && e.reason;
+    window.__WMS_ERRORS__.push({ type: 'rejection', msg: String((r && r.message) || r) });
+  });
+</script>
+
+<!-- ========== 应用容器 ========== -->
+<div id="app" class="app">
+
+  <header class="app-header" id="app-header">
+    <div class="app-header__brand">
+      <button class="icon-btn app-header__collapse" id="btn-sidebar-toggle" title="折叠/展开菜单">
+        <svg viewBox="0 0 16 16" width="16" height="16"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+      </button>
+      <div class="app-header__logo">WMS</div>
+      <div class="app-header__title">
+        <span class="app-header__title-main">3C 成品仓仓储管理系统</span>
+        <span class="app-header__title-sub">苏州仓 · SUZ-01</span>
+      </div>
+    </div>
+
+    <div class="app-header__center">
+      <div class="header-search">
+        <svg viewBox="0 0 16 16" width="14" height="14"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <input type="text" id="global-search" placeholder="全局查询：单号 / SKU / IMEI" autocomplete="off" />
+        <kbd>/</kbd>
+      </div>
+    </div>
+
+    <div class="app-header__right">
+      <button class="hdr-btn" id="btn-pda" title="切换到 PDA 手持视图">
+        <svg viewBox="0 0 16 16" width="15" height="15"><rect x="5" y="2" width="6" height="12" rx="1.2" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M7 12.2h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span>PDA</span>
+      </button>
+      <div class="hdr-sep"></div>
+      <div class="hdr-user" id="hdr-user">
+        <div class="hdr-user__avatar" id="hdr-avatar">管</div>
+        <div class="hdr-user__meta">
+          <div class="hdr-user__name" id="hdr-username">王仓管</div>
+          <div class="hdr-user__role" id="hdr-role">仓库主管</div>
+        </div>
+        <svg viewBox="0 0 12 12" width="10" height="10" class="hdr-user__caret"><path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <aside class="app-sidebar" id="app-sidebar">
+    <nav class="app-menu" id="app-menu"></nav>
+    <div class="app-sidebar__foot">
+      <div class="app-sidebar__ver">v1.0.17 · 仿真演示</div>
+    </div>
+  </aside>
+
+  <main class="app-main" id="app-main">
+    <div id="page-root" class="page-root"></div>
+  </main>
+
+  <footer class="app-statusbar">
+    <div class="statusbar__left">
+      <span class="statusbar__dot" id="sb-dot"></span>
+      <span id="sb-status">就绪</span>
+    </div>
+    <div class="statusbar__right">
+      <span id="sb-version">数据版本 —</span>
+      <span class="statusbar__sep"></span>
+      <span id="sb-refresh">最后刷新 —</span>
+      <span class="statusbar__sep"></span>
+      <span id="sb-sync" class="statusbar__sync">连接中…</span>
+      <span class="statusbar__sep"></span>
+      <span id="sb-user">—</span>
+    </div>
+  </footer>
+
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<div id="loading-bar" class="loading-bar" hidden></div>
+
+<!-- WorkBuddy 云服务 SDK（官方 IIFE 构建本地自托管，国内访问不依赖境外 CDN；
+     全局暴露 WorkBuddyCloud，纯 HTML 项目无构建步骤） -->
+<script src="./vendor/workbuddy-cloud-sdk.global.js?v=1.0.17"></script>
+<script type="module" src="./js/main.js?v=1.0.17"></script>
+</body>
+</html>

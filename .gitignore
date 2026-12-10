@@ -1,0 +1,38 @@
+# ---------- 依赖与构建 ----------
+node_modules/
+.build/
+dist/
+
+# ---------- 本地工具与编辑器 ----------
+.workbuddy/
+.wbapp_*.genie
+.playwright-cli/
+.vscode/
+.idea/
+
+# ---------- 运行时数据（首次运行自动生成） ----------
+data/state.json
+
+# ---------- 调试截图（仅保留 README 用的 00~10 主图） ----------
+assets/screenshots/*
+!assets/screenshots/0*.png
+!assets/screenshots/10-*.png
+check-location.png
+*.before-*.png
+*.bak-*.png
+
+# ---------- Playwright 临时录制脚本 ----------
+live*.yaml
+login.yaml
+
+# ---------- 临时与备份 ----------
+*.bak
+*.bak.*
+.tmp-*
+*.tmp
+*.log
+
+# ---------- 操作系统 ----------
+Thumbs.db
+Desktop.ini
+.DS_Store
